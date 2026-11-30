@@ -23,8 +23,8 @@ const rotationGames=[
 ['🃏','Mémoire des runes','memory'],['🧭','Labyrinthe enchanté','maze'],['🔢','Sudoku des mages','sudoku'],['🧩','Tableau enchanté','puzzle'],['💎','Les mines oubliées','mines'],['🎵','Écho des cristaux','simon'],['⚓','Bataille navale','ships'],['📜','Mots du grimoire','words'],['⚗️','Alchimie des couleurs','alchemy'],['🎯','Les étoiles filantes','target']];
 const rotations=[[1,2,3,4,5],[6,7,8,2,5],[9,10,11,1,6],[12,13,14,3,7],[8,10,15,4,11],[6,9,12,5,14],[7,8,13,10,15],[9,11,14,6,12],[1,5,6,13,15]];
 const rotation=Math.max(0,Math.min(8,Math.floor((n('day')-1)/3)));
-const selection=rotations[rotation];let selectedNew=null;
-function setupRotation(){const menu=$('menu');menu.replaceChildren();selection.forEach((id,j)=>{let b=document.createElement('button'),art=document.createElement('span'),label=document.createElement('span');art.className='tavernArt';art.textContent=id<6?['','🗝️','🃏','❄️','🔮','🏰'][id]:rotationGames[id-6][0];label.textContent=id<6?names[id]:rotationGames[id-6][1];b.append(art,label);b.onclick=()=>{selectedNew=id>=6?id:null;choose(id<6?id:j+1);if(selectedNew!==null)$('title').textContent=label.textContent};menu.append(b)});}
+const selection=test&&new URLSearchParams(location.search).get('preview')==='all'?Array.from({length:10},(_,i)=>i+6):rotations[rotation];let selectedNew=null;
+function setupRotation(){const menu=$('menu');menu.replaceChildren();selection.forEach((id,j)=>{let b=document.createElement('button'),art=document.createElement('span'),label=document.createElement('span');art.className='tavernArt';art.textContent=id<6?['','🗝️','🃏','❄️','🔮','🏰'][id]:rotationGames[id-6][0];label.textContent=id<6?names[id]:rotationGames[id-6][1];b.append(art,label);b.onclick=()=>{selectedNew=id>=6?id:null;choose(id<6?id:(j%5)+1);if(selectedNew!==null)$('title').textContent=label.textContent};menu.append(b)});}
 setupRotation();
 const nextDay=Math.min(26,rotation*3+4),deadline=Date.UTC(2026,11,nextDay-1,23);
 function tickRotation(){if(!test&&Date.now()>=deadline&&rotation<8&&board.childElementCount===0&&!$('start').disabled)location.reload()}setInterval(tickRotation,1000);
