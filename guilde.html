@@ -38,3 +38,4 @@ button.addEventListener('click',function(){try{localStorage.setItem(key,'1');}ca
 overlay.addEventListener('keydown',function(e){if(e.key==='Tab'){e.preventDefault();button.focus();}});
 })();
 </script>
+<style id="removeWardrobeShortcut">#wardrobeOpen{display:none!important}</style><script id="removeWardrobeShortcutScript">(()=>{const hide=()=>{const b=document.getElementById('wardrobeOpen');if(b)b.remove();};hide();document.addEventListener('DOMContentLoaded',hide,{once:true});})();</script>
