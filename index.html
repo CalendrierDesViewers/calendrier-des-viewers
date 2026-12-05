@@ -680,16 +680,42 @@ async function checkAdmin() {
     };
 
     if (day.is_giveaway) {
-      const list = element('p', '', section);
-      const { data: entries, error } = await db
-        .from('participations')
-        .select('twitch_username')
-        .eq('day_number', day.day_number);
+      const count = element('p', 'Chargement des participants…', section);
+      const refresh = element('button', 'Actualiser les participants', section);
+      refresh.className = 'action';
+      refresh.type = 'button';
+      const list = element('ul', '', section);
+      list.style.textAlign = 'left';
 
-      list.textContent = error ?
-        'Participants indisponibles.' :
-        'Participants : ' +
-        ((entries || []).map(e => e.twitch_username).join(', ') || 'aucun');
+      async function refreshParticipants() {
+        refresh.disabled = true;
+        try {
+          const { data: entries, error } = await db
+            .from('participations')
+            .select('twitch_username, created_at')
+            .eq('day_number', day.day_number)
+            .order('created_at', { ascending: true });
+          list.replaceChildren();
+          if (error) {
+            count.textContent = 'Participants indisponibles : ' + error.message;
+            return;
+          }
+          count.textContent = 'Participants : ' + (entries || []).length;
+          for (const entry of entries || []) {
+            const time = new Date(entry.created_at).toLocaleString('fr-FR', {
+              timeZone: 'Europe/Paris', hour: '2-digit', minute: '2-digit'
+            });
+            element('li', entry.twitch_username + ' — ' + time, list);
+          }
+          if (!entries?.length) element('li', 'Aucune participation enregistrée.', list);
+        } catch (error) {
+          count.textContent = 'Impossible de charger les participants.';
+        } finally {
+          refresh.disabled = false;
+        }
+      }
+      refresh.onclick = refreshParticipants;
+      await refreshParticipants();
     }
 
     container.appendChild(section);
